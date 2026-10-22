@@ -20,12 +20,14 @@ class BaseValidate extends Validate
         'pwd_rg' => '/^[A-Za-z\d!@#$%&)(_]{6,18}$/',
         //手机号码
         'phone_rg' => '/^1[3-9]\d{9}$/',
+        //邮箱
+        'email_rg' => '/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/',
         //英文别名，由英文字母开头，小写字母数字下划线构成
         'alias_rg' => '/^[a-z][a-z0-9_]*$/'
     ];
 
     /**
-     * 验证账号由字母开头，5-16位字母数字下划线构成或手机号码
+     * 验证账号由字母开头，5-16位字母数字下划线构成或手机号码或邮箱
      * @param $value
      * @return bool
      */
@@ -33,8 +35,9 @@ class BaseValidate extends Validate
     {
         $account = preg_match($this->regex['account_rg'], (string)$value);
         $phone = preg_match($this->regex['phone_rg'], (string)$value);
+        $email = preg_match($this->regex['email_rg'], (string)$value);
 
-        if (!$account && !$phone) return false;
+        if (!$account && !$phone && !$email) return false;
         return true;
     }
 }
