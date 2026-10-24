@@ -20,12 +20,37 @@ return [
             //  失败返回码
             'error' => (int)env('code.error_code', -1),
         ],
+        //  响应分页字段配置
+        'page' => [
+            //  数据字段(默认值：items)
+            'data_field' => 'items',
+            //  总数字段(默认值：total)
+            'total_field' => 'total',
+        ],
         //  是否开启加密
         'enable' => false,
         //  不需要加密的url，上传URL不需要加密
         'url' => ['/web_api/core/ocr/scan', '/web_api/core/upload/direct'],
         //  RSA私钥
         'rsa_private' => '',
+    ],
+    //  跨域配置，只支持全局中间件
+    'cross' => [
+        //  是否多应用模式，默认是
+        'multi_app' => true,
+        //  应用跨域配置默认值
+        'default' => [
+            'allow_origin' => '*', // 白名单，多个域名用逗号隔开，*表示允许所有域名
+            'allow_methods' => 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
+            'allow_headers' => 'Authorization, Content-Type, If-Match, If-Modified-Since, If-None-Match, If-Unmodified-Since, X-CSRF-TOKEN, X-Requested-With',
+            'max_age' => 3600,
+            'allow_credentials' => 'true', // 必须为字符串类型，否则无效
+        ],
+        //  其他应用跨域配置(多应用模式下生效)
+        'admin' => [
+            'allow_origin' => '*',
+            'max_age' => 7200,
+        ],
     ],
     //  缓存配置
     'cache' => [
