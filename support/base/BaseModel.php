@@ -13,13 +13,6 @@ use think\Model;
 
 class BaseModel extends Model
 {
-
-    /**
-     * 定义软删除字段的默认值
-     * @var int
-     */
-    protected int $defaultSoftDelete = 0;
-
     /**
      * 定义软删除字段
      * @var  string

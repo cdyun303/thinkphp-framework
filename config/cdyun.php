@@ -60,32 +60,64 @@ return [
         'expire' => 14400,
     ],
     // 上传配置
-    'upload' => [
+    'filesystem' => [
+        'default' => 'local',
         //上传文件大小100*1024KB
         'fileSize' => 204800,
         //上传图片大小
         'imgSize' => 1024,
         //上传文件后缀类型
-        'fileExt' => 'gif,jpg,jpeg,png,webp,doc,docx,txt,pdf,xls,xlsx,ppt,pptx,mp4,flv,mp3,wma,wav,zip',
+        'fileExt' => 'svg,bmp,gif,jpg,jpeg,png,webp,doc,docx,txt,pdf,xls,xlsx,ppt,pptx,mp4,flv,mp3,wma,wav,zip,rar,7z,gz,wps,md,pem,crt,exe,apk',
         //上传图片类型
         'imgExt' => 'gif,jpg,jpeg,png,webp',
-        //上传路径,默认为files
-        'path' => 'files',
+        //上传路径,默认为file
+        'path' => 'file',
         //驱动模式配置信息
         'stores' => [
             //本地上传配置
-            'local' => [],
-            //七牛云上传配置
-            'qiniu' => [],
-            //oss上传配置
-            'oss' => [
-                'aki' => '',
-                'aks' => '',
-                'endpoint' => '',
-                'region' => "",
+            'local' => [
+                // 磁盘存储绝对路径
+                'root' => app()->getRootPath() . 'public',
+                // 外部URL路径
+                'url' => '/',
+                // 存储桶名称
+                'bucket' => 'bucket',
+                // 可见性
+                'visibility' => 'public',
             ],
-            //cos上传配置
-            'cos' => [],
+            //七牛云上传配置(必须)
+            'qiniu' => [
+                'access_key' => '', // 七牛云AccessKey
+                'secret_key' => '', // 七牛云SecretKey
+                'bucket' => '', // 七牛云存储桶名
+                'domain' => '', // 七牛云Domain
+            ],
+            //oss上传配置(必须)
+            'oss' => [
+                'aki' => '', // 阿里云存储AccessKeyId
+                'aks' => '', // 阿里云存储AccessKeySecret
+                'endpoint' => '', // 阿里云存储Endpoint
+                'bucket' => '', // 阿里云存储Bucket
+                'domain' => '', // 阿里云存储Domain/域名/CDN
+            ],
+            //cos上传配置(必须)
+            'cos' => [
+                'app_id' => '', // 腾讯云应用ID
+                'secret_id' => '', // 腾讯云SecretID
+                'secret_key' => '', // 腾讯云SecretKey
+                'region' => '', // 腾讯云区域
+                'bucket' => '', // 腾讯云存储桶名
+                'domain' => '', // 腾讯云Domain/域名/CDN
+            ],
+            //aws s3上传配置(必须)
+            'aws' => [
+                'aki' => '', // AWS S3 AccessKeyId ID
+                'sak' => '', // AWS S3 Secret Access Key
+                'version' => '', // AWS S3 版本
+                'region' => '', // AWS S3 区域
+                'bucket' => '', // AWS S3 存储桶名
+                'domain' => '', // AWS S3 Domain/域名/CDN
+            ],
         ]
-    ]
+    ],
 ];

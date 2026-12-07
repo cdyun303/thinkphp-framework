@@ -2,17 +2,15 @@
 
 > Thinkphp8.0项目多应用结构开发脚手架是一个基于Thinkphp8.0框架的快速开发模板，专为数据处理类项目设计。它提供了一套完整的项目结构和常用功能，帮助开发者快速构建高性能的PHP应用。
 
-## 快速开始
+## 安装步骤
 
-### 安装步骤
-
-1. **安装项目**
+**安装项目**
 
 ```bash
 composer create-project cdyun/thinkphp-framework tp8
 ```
 
-2. **安装依赖**
+**安装依赖**
 
 ```bash
 cd tp8
@@ -20,7 +18,7 @@ cd tp8
 composer update
 ```
 
-3. **安装常用组件（可选）**
+**安装常用组件（可选）**
 
 ```bash
 # 请求响应Response扩展、支持加密解密（已安装）
@@ -29,8 +27,8 @@ composer require cdyun/thinkphp-response
 # 缓存Cache扩展（已安装）
 composer require cdyun/thinkphp-cache
 
-# 文件上传Upload扩展
-composer require cdyun/thinkphp-upload
+# 文件系统扩展支持上传功能（已安装），Local、Oss、Cos、Qiniu、Aws S3
+composer require cdyun/thinkphp-filesystem
 
 # Swagger扩展
 composer require cdyun/thinkphp-swagger
@@ -51,7 +49,7 @@ composer require symfony/mailer
 composer require topthink/think-throttle
 ```
 
-4. **配置环境**
+**配置环境**
 
 复制 `.example.env` 文件为 `.env` 并修改配置：
 
@@ -60,10 +58,98 @@ composer require topthink/think-throttle
 cp .example.env .env
 ```
 
-### 环境要求
+## 文件系统扩展 - cdyun/thinkphp-filesystem
 
-- PHP >= 8.0.0
-- Composer >= 2.0
+#### 1、常用适配器
+
+- 阿里云 OSS 适配器(php8.X)
+
+```
+composer require "iidestiny/flysystem-oss:^4"
+```
+
+- S3 适配器
+
+```
+composer require "league/flysystem-aws-s3-v3:^3.0"
+```
+
+- 七牛云适配器(php8.X)
+
+```
+composer require "overtrue/flysystem-qiniu:^3.0"
+```
+
+- 腾讯云 COS 适配器(php8.x)
+
+```
+composer require "overtrue/flysystem-cos:^5.0"
+```
+
+#### 2、配置文件config/cdyun.php
+```PHP
+<?php
+
+return [
+    //  其他cdyun扩展插件配置
+    ...
+    // 上传配置
+    'upload' => [
+        //上传文件大小100*1024KB
+        'fileSize' => 204800,
+        //上传图片大小
+        'imgSize' => 1024,
+        //上传文件后缀类型
+        'fileExt' => 'svg,bmp,gif,jpg,jpeg,png,webp,doc,docx,txt,pdf,xls,xlsx,ppt,pptx,mp4,flv,mp3,wma,wav,zip,rar,7z,gz,wps,md,pem,crt,exe,apk',
+        //上传图片类型
+        'imgExt' => 'gif,jpg,jpeg,png,webp',
+        //上传路径,默认为file
+        'path' => 'file',
+        //驱动模式配置信息
+        'stores' => [
+            //本地上传配置(必须)
+            'local' => [
+                'root' => '', // 本地存储目录
+                'domain' => '', // 本地Domain
+                'bucket' => '', // 本地存储桶名
+            ],
+            //七牛云上传配置(必须)
+            'qiniu' => [
+                'access_key' => '', // 七牛云AccessKey
+                'secret_key' => '', // 七牛云SecretKey
+                'bucket' => '', // 七牛云存储桶名
+                'domain' => '', // 七牛云Domain
+            ],
+            //oss上传配置(必须)
+            'oss' => [
+                'aki' => '', // 阿里云存储AccessKeyId
+                'aks' => '', // 阿里云存储AccessKeySecret
+                'endpoint' => '', // 阿里云存储Endpoint
+                'bucket' => '', // 阿里云存储Bucket
+                'domain' => '', // 阿里云存储Domain/域名/CDN
+            ],
+            //cos上传配置(必须)
+            'cos' => [
+                'app_id' => '', // 腾讯云应用ID
+                'secret_id' => '', // 腾讯云SecretID
+                'secret_key' => '', // 腾讯云SecretKey
+                'region' => '', // 腾讯云区域
+                'bucket' => '', // 腾讯云存储桶名
+                'domain' => '', // 腾讯云Domain/域名/CDN
+            ],
+            //aws s3上传配置(必须)
+            'aws' => [
+                'aki' => '', // AWS S3 AccessKeyId ID
+                'sak' => '', // AWS S3 Secret Access Key
+                'version' => '', // AWS S3 版本
+                'region' => '', // AWS S3 区域
+                'bucket' => '', // AWS S3 存储桶名
+                'domain' => '', // AWS S3 Domain/域名/CDN
+            ],
+        ]
+    ]
+];
+```
 
 ## 目录结构
 
@@ -148,6 +234,11 @@ tp8/                                      部署目录
 ├── composer.json                         项目依赖配置文件
 └── think.php                             命令行入口文件
 ```
+
+## 环境要求
+
+- PHP >= 8.0.0
+- Composer >= 2.0
 
 ## 许可证
 

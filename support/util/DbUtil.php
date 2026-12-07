@@ -166,7 +166,7 @@ class DbUtil
             $keysSql = [];
             foreach ($keys as $key) {
                 $keyName = $key['name'];
-                $keyColumns = $key['columns'];
+                $keyColumns = implode('`,`', $key['columns']);
                 $key = ($key['type'] ?? '') === 'unique';
                 $keysSql[] = ($key ? 'UNIQUE KEY' : 'KEY') . " `$keyName` (`$keyColumns`)";
             }
@@ -294,6 +294,10 @@ class DbUtil
     public static function prepareKeys(array $keys): array
     {
         foreach ($keys as $index => $item) {
+            if ($item['columns'] && is_string($item['columns'])) {
+                //统一转换为数组格式
+                $keys[$index]['columns'] = explode(',', $item['columns']);
+            }
             if (!$item['name'] || !$item['columns']) {
                 unset($keys[$index]);
             }
@@ -348,7 +352,7 @@ class DbUtil
     {
         $auto_increment = $column['auto_increment'] ?? '';
         $comment = $column['comment'] ?? '';
-        $length = (int)$column['length'] ?? 0;
+        $length = (int)$column['len'] ?? 0;
         $nullable = $column['nullable'];
         $default = $column['default'] !== null ? $column['default'] : null;
         $method = self::verify($column['type'], 'alphaDash');
@@ -383,7 +387,7 @@ class DbUtil
                     $sql .= $length ? "$method($length) " : "$method ";
                     break;
                 case 'enum':
-                    $args = array_map('trim', explode(',', (string)$column['length']));
+                    $args = array_map('trim', explode(',', (string)$column['len']));
                     foreach ($args as $key => $value) {
                         $args[$key] = $value;
                     }
@@ -392,8 +396,8 @@ class DbUtil
                 case 'double':
                 case 'float':
                 case 'decimal':
-                    if (trim($column['length'])) {
-                        $args = array_map('intval', explode(',', $column['length']));
+                    if (trim($column['len'])) {
+                        $args = array_map('intval', explode(',', $column['len']));
                         $args[1] = $args[1] ?? $args[0];
                         $sql .= "$method($args[0], $args[1]) ";
                         break;
@@ -569,11 +573,12 @@ class DbUtil
                 $type = $key['type'];
 
                 if ($type == 'unique') {
-                    $addKeys[] = "ADD UNIQUE INDEX $keyName ($columns)";
+                    $addKeys[] = "ADD UNIQUE INDEX `$keyName` (`$columns`)";
                 } else {
-                    $addKeys[] = "ADD INDEX $keyName ($columns)";
+                    $addKeys[] = "ADD INDEX `$keyName` (`$columns`)";
                 }
             }
+
         }
 
         // 删除在新配置中不存在的旧索引
@@ -620,7 +625,7 @@ class DbUtil
                 'type' => self::typeToMethod($item['DATA_TYPE'], (bool)strpos($item['COLUMN_TYPE'], 'unsigned')),
                 'comment' => $item['COLUMN_COMMENT'],
                 'default' => $item['COLUMN_DEFAULT'],
-                'length' => self::getLengthValue($item),
+                'len' => self::getLengthValue($item),
                 'nullable' => $item['IS_NULLABLE'] !== 'NO',
                 'primary_key' => $item['COLUMN_KEY'] === 'PRI',
                 'auto_increment' => str_contains($item['EXTRA'], 'auto_increment')
@@ -652,7 +657,7 @@ class DbUtil
 
         return [
             'table' => [
-                'name' => $table,
+                'table_name' => $table,
                 'table_comment' => $table_schema[0]['TABLE_COMMENT'] ?? '',
                 'table_charset' => $charset,
                 'table_collation' => $table_collation,
@@ -725,7 +730,7 @@ class DbUtil
     {
         $auto_increment = $column['auto_increment'] ?? '';
         $comment = $column['comment'] ?? '';
-        $length = (int)$column['length'] ?? 0;
+        $len = (int)$column['len'] ?? 0;
         $nullable = $column['nullable'];
         $default = $column['default'] !== null ? $column['default'] : null;
         $method = self::verify($column['type'], 'alphaDash');
@@ -758,15 +763,15 @@ class DbUtil
                     $sql .= "DATETIME ";
                     break;
                 case 'string':
-                    $length = $length ?: 255;
-                    $sql .= "varchar($length) ";
+                    $len = $len ?: 255;
+                    $sql .= "varchar($len) ";
                     break;
                 case 'char':
                 case 'time':
-                    $sql .= $length ? "$method($length) " : "$method ";
+                    $sql .= $len ? "$method($len) " : "$method ";
                     break;
                 case 'enum':
-                    $args = array_map('trim', explode(',', (string)$column['length']));
+                    $args = array_map('trim', explode(',', (string)$column['len']));
                     foreach ($args as $key => $value) {
                         $args[$key] = $value;
                     }
@@ -775,8 +780,8 @@ class DbUtil
                 case 'double':
                 case 'float':
                 case 'decimal':
-                    if (trim($column['length'])) {
-                        $args = array_map('intval', explode(',', $column['length']));
+                    if (trim($column['len'])) {
+                        $args = array_map('intval', explode(',', $column['len']));
                         $args[1] = $args[1] ?? $args[0];
                         $sql .= "$method($args[0], $args[1]) ";
                         break;
