@@ -59,6 +59,7 @@ cp .example.env .env
 ```
 
 ## 文件系统扩展 - cdyun/thinkphp-filesystem
+如果需要使用国内的厂商的文件存储服务，需要先再安装相关适配器。
 
 #### 1、常用适配器
 
